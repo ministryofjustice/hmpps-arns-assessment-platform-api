@@ -19,7 +19,11 @@ class SentencePlanController(
   private val sentencePlanService: SentencePlanService,
 ) {
   @RequestMapping(path = ["/plan/start-new-period-of-supervision"], method = [RequestMethod.POST])
-  @Operation(description = "Starts a new period of supervision for a Sentence Plan, removes Active and Future Goals")
+  @Operation(
+    description = "Starts a new period of supervision for a Sentence Plan, removes Active and Future Goals. " +
+      "Deprecated: attach the StartNewPeriodOfSupervision hook to a command sent to /command instead.",
+    deprecated = true,
+  )
   @ApiResponses(
     value = [
       ApiResponse(responseCode = "200", description = "Started new period of supervision"),
