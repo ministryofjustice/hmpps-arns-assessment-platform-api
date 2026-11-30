@@ -12,8 +12,11 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDO
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.codec.json.JacksonJsonDecoder
+import org.springframework.http.codec.json.JacksonJsonEncoder
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.reactive.server.WebTestClient
+import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.clock.Clock
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.command.RequestableCommand
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.common.UserDetails
@@ -62,11 +65,19 @@ abstract class IntegrationTestBase {
       .also { userDetailsService.saveAll(listOf(it)) }
     webTestClient = WebTestClient.bindToServer()
       .baseUrl("http://localhost:$port")
+      // Use the application's JsonMapper so the client knows about subtypes registered at runtime (e.g. Hooks)
+      .codecs {
+        it.defaultCodecs().jacksonJsonDecoder(JacksonJsonDecoder(jsonMapper))
+        it.defaultCodecs().jacksonJsonEncoder(JacksonJsonEncoder(jsonMapper))
+      }
       .build()
   }
 
   @Autowired
   private lateinit var userDetailsService: UserDetailsService
+
+  @Autowired
+  private lateinit var jsonMapper: JsonMapper
 
   @Autowired
   protected lateinit var jwtAuthHelper: JwtAuthorisationHelper
