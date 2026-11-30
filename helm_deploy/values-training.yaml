@@ -1,6 +1,6 @@
 ---
 # Per environment values which override defaults in hmpps-arns-assessment-platform-api/values.yaml
-# Training environment for L&D (Jira ATE-3). Deployed by hand only, never from a pipeline.
+# Training environment for L&D (Jira ATE-3).
 
 generic-service:
   ingress:
@@ -27,6 +27,7 @@ generic-service:
     HMPPS_AUTH_URL: "https://sign-in-dev.hmpps.service.justice.gov.uk/auth"
     QUERY_MAX_LOOKBACK_DAYS: 0
 
-# Delete assessments with no edits for 30 days (ATE-4). Has no effect until the data-cleanup job is merged.
+# Delete assessments with no events for 30 days (ATE-4); the retention period is pending the ATE-11 decision.
 dataCleanup:
   enabled: true
+  retentionDays: 30

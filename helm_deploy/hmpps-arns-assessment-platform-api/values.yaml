@@ -61,5 +61,11 @@ generic-service:
 generic-prometheus-alerts:
   targetApplication: hmpps-arns-assessment-platform-api
 
+dataCleanup:
+  enabled: false
+  schedule: "0 2 * * *"
+  retentionDays: 30
+  schema: assessment-platform
+
 global:
   environment: ""

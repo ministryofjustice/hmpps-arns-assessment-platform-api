@@ -1,0 +1,87 @@
+{{- if .Values.dataCleanup.enabled }}
+{{- $schedule := required "dataCleanup.schedule is required" .Values.dataCleanup.schedule }}
+{{- $schema := required "dataCleanup.schema is required" .Values.dataCleanup.schema }}
+{{- $retention := toString .Values.dataCleanup.retentionDays }}
+{{- if or (not (regexMatch "^[1-9][0-9]*$" $retention)) (gt (len $retention) 10) (gt (int64 $retention) 2147483647) }}
+{{- fail "dataCleanup.retentionDays must be a positive integer no greater than 2147483647" }}
+{{- end }}
+{{- $name := printf "%s-data-cleanup" .Release.Name | trunc 52 | trimSuffix "-" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+data:
+  data-cleanup.sql: |-
+{{ .Files.Get "files/data-cleanup.sql" | indent 4 }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $name }}
+spec:
+  schedule: {{ $schedule | quote }}
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1200
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+          containers:
+            - name: data-cleanup
+              image: postgres:18
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  exec psql -X -q -t -A -v ON_ERROR_STOP=1 \
+                    -v "schema=$DATA_CLEANUP_SCHEMA" \
+                    -v "retention_days=$DATA_CLEANUP_RETENTION_DAYS" \
+                    -f /cleanup/data-cleanup.sql
+              env:
+                - name: PGHOST
+                  valueFrom:
+                    secretKeyRef:
+                      name: rds-aurora-instance-output
+                      key: rds_cluster_endpoint
+                - name: PGDATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: rds-aurora-instance-output
+                      key: database_name
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: rds-aurora-instance-output
+                      key: database_username
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: rds-aurora-instance-output
+                      key: database_password
+                - name: DATA_CLEANUP_SCHEMA
+                  value: {{ $schema | quote }}
+                - name: DATA_CLEANUP_RETENTION_DAYS
+                  value: {{ $retention | quote }}
+              volumeMounts:
+                - name: data-cleanup-sql
+                  mountPath: /cleanup
+                  readOnly: true
+          volumes:
+            - name: data-cleanup-sql
+              configMap:
+                name: {{ $name }}
+{{- end }}
