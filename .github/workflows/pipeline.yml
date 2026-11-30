@@ -33,7 +33,7 @@ jobs:
   helm_lint:
     strategy:
       matrix:
-        environments: ['dev', 'test', 'preprod', 'prod']
+        environments: ['dev', 'test', 'preprod', 'prod', 'training']
     name: helm lint
     uses: ministryofjustice/hmpps-github-actions/.github/workflows/test_helm_lint.yml@v2 # WORKFLOW_VERSION
     secrets: inherit
@@ -79,3 +79,15 @@ jobs:
     with:
       environment: 'dev'
     secrets: inherit
+  deploy_training:
+    name: Deploy to the training environment
+    needs:
+      - build
+      - helm_lint
+      - int_test
+      - e2e_test
+    uses: ministryofjustice/hmpps-github-actions/.github/workflows/deploy_env.yml@v2 # WORKFLOW_VERSION
+    secrets: inherit
+    with:
+      environment: 'training'
+      app_version: '${{ needs.build.outputs.app_version }}'
