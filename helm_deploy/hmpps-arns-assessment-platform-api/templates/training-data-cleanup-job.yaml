@@ -1,8 +1,8 @@
 {{- /* Training only: permanently deletes assessments */}}
 {{- $cleanup := .Values.trainingDataCleanup | default dict }}
 {{- if $cleanup.enabled }}
-{{- if ne .Values.global.environment "training" }}
-{{- fail "trainingDataCleanup can only be enabled in the training environment" }}
+{{- if ne .Release.Namespace "hmpps-arns-assessment-platform-training" }}
+{{- fail "trainingDataCleanup can only be enabled in the training namespace" }}
 {{- end }}
 {{- if lt (int $cleanup.retentionDays) 1 }}
 {{- fail "trainingDataCleanup.retentionDays must be at least 1" }}
