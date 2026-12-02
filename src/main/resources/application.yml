@@ -39,7 +39,7 @@ spring:
 # Override the swagger-ui version to support the bump in dependency
 springdoc:
   swagger-ui:
-    version: 5.32.15
+    version: 5.36.0
 
 server:
   port: 8080
