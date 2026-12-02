@@ -51,9 +51,6 @@ dependencies {
   testImplementation("uk.gov.justice.service.hmpps:hmpps-kotlin-spring-boot-starter-test:3.1.0")
   testImplementation("org.wiremock:wiremock-standalone:3.13.2")
   testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.4.21")
-  testImplementation("io.swagger.parser.v3:swagger-parser:2.1.49") {
-    exclude(group = "io.swagger.core.v3")
-  }
   testImplementation("com.ninja-squad:springmockk:5.0.1")
 }
 
@@ -112,9 +109,4 @@ tasks.named("integrationTest") {
   onlyIf {
     !gradle.startParameter.taskNames.any { it.contains("koverHtmlReport") }
   }
-}
-
-val compileTestKotlin: KotlinCompile by tasks
-compileTestKotlin.compilerOptions {
-  freeCompilerArgs.set(listOf("-Xannotation-default-target=param-property"))
 }
