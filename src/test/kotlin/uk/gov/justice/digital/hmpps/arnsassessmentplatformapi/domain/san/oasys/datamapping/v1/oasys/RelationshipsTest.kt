@@ -174,7 +174,6 @@ class RelationshipsTest : SectionMappingTest(::Relationships, "v1.0") {
 
   @Test
   fun q10() {
-    listOf(null).withIndex()
     test(
       "o6-10",
       Given().expect(null),

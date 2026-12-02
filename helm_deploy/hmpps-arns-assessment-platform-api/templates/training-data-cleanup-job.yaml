@@ -1,0 +1,103 @@
+{{- /* Training only: permanently deletes assessments */}}
+{{- $cleanup := .Values.trainingDataCleanup | default dict }}
+{{- if $cleanup.enabled }}
+{{- if ne .Release.Namespace "hmpps-arns-assessment-platform-training" }}
+{{- fail "trainingDataCleanup can only be enabled in the training namespace" }}
+{{- end }}
+{{- if lt (int $cleanup.retentionDays) 1 }}
+{{- fail "trainingDataCleanup.retentionDays must be at least 1" }}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: training-data-cleanup-script
+data:
+  {{- (.Files.Glob "files/training-data-cleanup/*").AsConfig | nindent 2 }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: training-data-cleanup-job
+spec:
+  schedule: {{ required "trainingDataCleanup.schedule is required" $cleanup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1200
+      template:
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: datacleanup
+              image: "postgres:18"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              command:
+                - /bin/bash
+                - /cleanup/cleanup.sh
+              volumeMounts:
+                - name: training-data-cleanup-script
+                  mountPath: /cleanup
+                  readOnly: true
+              env:
+                - name: NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: RETENTION_DAYS
+                  value: {{ int $cleanup.retentionDays | quote }}
+                - name: AAP_DB_NAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: rds-aurora-instance-output
+                      key: database_name
+                - name: AAP_DB_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: rds-aurora-instance-output
+                      key: database_username
+                - name: AAP_DB_PASS
+                  valueFrom:
+                    secretKeyRef:
+                      name: rds-aurora-instance-output
+                      key: database_password
+                - name: AAP_DB_HOST
+                  valueFrom:
+                    secretKeyRef:
+                      name: rds-aurora-instance-output
+                      key: rds_cluster_endpoint
+                - name: COORDINATOR_DB_NAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: hmpps-assess-risks-and-needs-integrations-rds-instance
+                      key: database_name
+                - name: COORDINATOR_DB_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: hmpps-assess-risks-and-needs-integrations-rds-instance
+                      key: database_username
+                - name: COORDINATOR_DB_PASS
+                  valueFrom:
+                    secretKeyRef:
+                      name: hmpps-assess-risks-and-needs-integrations-rds-instance
+                      key: database_password
+                - name: COORDINATOR_DB_HOST
+                  valueFrom:
+                    secretKeyRef:
+                      name: hmpps-assess-risks-and-needs-integrations-rds-instance
+                      key: rds_instance_address
+          restartPolicy: Never
+          volumes:
+            - name: training-data-cleanup-script
+              configMap:
+                name: training-data-cleanup-script
+{{- end }}
