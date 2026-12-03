@@ -1,6 +1,6 @@
 package uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.v1
 
-import org.assertj.core.api.Assertions
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
@@ -42,17 +42,17 @@ class AapAssessmentApiTest : IntegrationTestBase() {
       .expectBody<CommandsResponse>()
       .returnResult().responseBody
 
-    Assertions.assertThat(commandsResponse?.commands?.size).isOne()
+    assertThat(commandsResponse?.commands?.size).isOne()
     val result = commandsResponse?.commands?.first()?.result
-    Assertions.assertThat(result).isInstanceOf(CreateAssessmentCommandResult::class.java)
-    Assertions.assertThat(result?.success).isTrue()
+    assertThat(result).isInstanceOf(CreateAssessmentCommandResult::class.java)
+    assertThat(result?.success).isTrue()
 
     val commandResult = result as CreateAssessmentCommandResult
     val queryResponse = QueryApiHelper.executeAssessmentQuery(webTestClient, commandResult.assessmentUuid)
-    Assertions.assertThat(queryResponse?.queries).size().isEqualTo(1)
-    Assertions.assertThat(queryResponse?.queries[0]?.result).isInstanceOf(AssessmentVersionQueryResult::class.java)
+    assertThat(queryResponse?.queries).size().isEqualTo(1)
+    assertThat(queryResponse?.queries[0]?.result).isInstanceOf(AssessmentVersionQueryResult::class.java)
 
     val assessmentVersion = queryResponse?.queries?.get(0)?.result as AssessmentVersionQueryResult
-    Assertions.assertThat(assessmentVersion.assessmentType).isEqualTo("COMMUNITY")
+    assertThat(assessmentVersion.assessmentType).isEqualTo("COMMUNITY")
   }
 }

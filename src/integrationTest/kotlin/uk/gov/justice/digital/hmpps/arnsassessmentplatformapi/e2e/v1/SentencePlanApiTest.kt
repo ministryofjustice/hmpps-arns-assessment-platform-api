@@ -1,6 +1,6 @@
 package uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.v1
 
-import org.assertj.core.api.Assertions
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -15,12 +15,13 @@ import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.common.toReference
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.controller.request.CommandsRequest
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.controller.response.CommandsResponse
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.IntegrationTestBase
-import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.queries.QueryApiHelper
+import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.queries.QueryApiHelper.executeSentencePlanQuery
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.model.SingleValue
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.persistence.entity.IdentifierType
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.query.AssessmentVersionQuery
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.query.result.AssessmentVersionQueryResult
 import java.util.UUID
+import kotlin.test.assertIs
 
 @DisplayName("Create Sentence Plan API Tests")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -57,8 +58,8 @@ class SentencePlanApiTest : IntegrationTestBase() {
       .returnResult().responseBody
 
     val createAssessmentCommandResult = createAssessmentCommandResponse?.commands?.first()?.result as CreateAssessmentCommandResult
-    Assertions.assertThat(createAssessmentCommandResult.success).isTrue()
-    Assertions.assertThat(createAssessmentCommandResult.assessmentUuid).isNotNull
+    assertThat(createAssessmentCommandResult.success).isTrue()
+    assertThat(createAssessmentCommandResult.assessmentUuid).isNotNull
     sentencePlanAssessmentUuid = createAssessmentCommandResult.assessmentUuid
   }
 
@@ -83,18 +84,18 @@ class SentencePlanApiTest : IntegrationTestBase() {
       .expectBody<CommandsResponse>()
       .returnResult().responseBody
 
-    Assertions.assertThat(createCollectionCommandResponse?.commands?.first()?.request).isInstanceOf(CreateCollectionCommand::class.java)
-    Assertions.assertThat(createCollectionCommandResponse?.commands?.first()?.result?.success).isTrue()
-    val createCollection = kotlin.test.assertIs<CreateCollectionCommand>(createCollectionCommandResponse?.commands?.first()?.request)
-    Assertions.assertThat(createCollection.name).isEqualTo("GOALS")
+    assertThat(createCollectionCommandResponse?.commands?.first()?.request).isInstanceOf(CreateCollectionCommand::class.java)
+    assertThat(createCollectionCommandResponse?.commands?.first()?.result?.success).isTrue()
+    val createCollection = assertIs<CreateCollectionCommand>(createCollectionCommandResponse?.commands?.first()?.request)
+    assertThat(createCollection.name).isEqualTo("GOALS")
   }
 
   @Test
   fun `should query sentence plan`() {
-    val queryResponse = QueryApiHelper.executeSentencePlanQuery(webTestClient, sentencePlanAssessmentUuid)
-    Assertions.assertThat(queryResponse?.queries?.first()?.request).isInstanceOf(AssessmentVersionQuery::class.java)
-    val assessmentVersionQueryResult = kotlin.test.assertIs<AssessmentVersionQueryResult>(queryResponse?.queries?.first()?.result)
-    Assertions.assertThat(assessmentVersionQueryResult.assessmentUuid).isEqualTo(sentencePlanAssessmentUuid)
-    Assertions.assertThat(assessmentVersionQueryResult.properties).containsEntry("PLAN_TYPE", SingleValue("INITIAL"))
+    val queryResponse = executeSentencePlanQuery(webTestClient, sentencePlanAssessmentUuid)
+    assertThat(queryResponse?.queries?.first()?.request).isInstanceOf(AssessmentVersionQuery::class.java)
+    val assessmentVersionQueryResult = assertIs<AssessmentVersionQueryResult>(queryResponse?.queries?.first()?.result)
+    assertThat(assessmentVersionQueryResult.assessmentUuid).isEqualTo(sentencePlanAssessmentUuid)
+    assertThat(assessmentVersionQueryResult.properties).containsEntry("PLAN_TYPE", SingleValue("INITIAL"))
   }
 }

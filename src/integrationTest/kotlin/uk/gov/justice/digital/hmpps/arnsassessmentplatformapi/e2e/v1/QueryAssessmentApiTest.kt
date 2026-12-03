@@ -1,10 +1,10 @@
 package uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.v1
 
-import org.assertj.core.api.Assertions
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.IntegrationTestBase
-import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.queries.QueryApiHelper
+import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.queries.QueryApiHelper.executeAssessmentQuery
 import java.util.UUID
 
 @DisplayName("AAP API Tests")
@@ -13,7 +13,7 @@ class QueryAssessmentApiTest : IntegrationTestBase() {
 
   @Test
   fun `query assessment`() {
-    val queryResponse = QueryApiHelper.executeAssessmentQuery(webTestClient, assessmentId)
-    Assertions.assertThat(queryResponse?.queries).isNotEmpty()
+    val queryResponse = executeAssessmentQuery(webTestClient, assessmentId)
+    assertThat(queryResponse?.queries).isNotEmpty()
   }
 }
