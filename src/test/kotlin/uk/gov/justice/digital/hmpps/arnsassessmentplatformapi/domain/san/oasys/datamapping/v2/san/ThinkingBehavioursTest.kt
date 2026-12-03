@@ -80,9 +80,9 @@ class ThinkingBehavioursTest : SectionMappingTest(ThinkingBehaviours()) {
   }
 
   @Test
-  fun communityThinkingBehavioursAttitudesSupervision() {
+  fun thinkingBehavioursAttitudesSupervision() {
     test(
-      Field.COMMUNITY_THINKING_BEHAVIOURS_ATTITUDES_SUPERVISION,
+      Field.THINKING_BEHAVIOURS_ATTITUDES_SUPERVISION,
       Given().expect(null),
       Given("o12-4", "0").expect(Value.YES_SUPERVISION),
       Given("o12-4", "1").expect(Value.UNSURE_SUPERVISION),

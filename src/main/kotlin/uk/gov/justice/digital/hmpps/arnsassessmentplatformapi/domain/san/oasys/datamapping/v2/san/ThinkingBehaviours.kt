@@ -77,7 +77,7 @@ class ThinkingBehaviours : SanSectionMapping() {
       null -> null
       else -> throw UnexpectedOasysValueException("o12-4")
     }?.let {
-      aap.answers[Field.COMMUNITY_THINKING_BEHAVIOURS_ATTITUDES_SUPERVISION.lower] = SingleValue(it.name)
+      aap.answers[Field.THINKING_BEHAVIOURS_ATTITUDES_SUPERVISION.lower] = SingleValue(it.name)
     }
 
     when (oasys["o12-1"]) {
