@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e
+package uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.v1
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
@@ -10,10 +10,13 @@ import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.command.result.Cre
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.common.UserDetails
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.controller.request.CommandsRequest
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.controller.response.CommandsResponse
+import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.IntegrationTestBase
+import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.queries.QueryApiHelper
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.persistence.entity.IdentifierType
+import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.query.result.AssessmentVersionQueryResult
 import java.util.UUID
 
-@DisplayName("Create Assessment API Tests")
+@DisplayName("Create Assessment API Tests v1")
 class AapAssessmentApiTest : IntegrationTestBase() {
 
   @Test
@@ -23,7 +26,7 @@ class AapAssessmentApiTest : IntegrationTestBase() {
       commands = listOf(
         CreateAssessmentCommand(
           UserDetails("test-user", "Test User"),
-          assessmentType = "TEST",
+          assessmentType = "COMMUNITY",
           formVersion = "1.0",
           identifiers = mapOf(IdentifierType.CRN to testCrn),
           flags = listOf("SAN_BETA"),
@@ -43,5 +46,13 @@ class AapAssessmentApiTest : IntegrationTestBase() {
     val result = commandsResponse?.commands?.first()?.result
     assertThat(result).isInstanceOf(CreateAssessmentCommandResult::class.java)
     assertThat(result?.success).isTrue()
+
+    val commandResult = result as CreateAssessmentCommandResult
+    val queryResponse = QueryApiHelper.executeAssessmentQuery(webTestClient, commandResult.assessmentUuid)
+    assertThat(queryResponse?.queries).size().isEqualTo(1)
+    assertThat(queryResponse?.queries[0]?.result).isInstanceOf(AssessmentVersionQueryResult::class.java)
+
+    val assessmentVersion = queryResponse?.queries?.get(0)?.result as AssessmentVersionQueryResult
+    assertThat(assessmentVersion.assessmentType).isEqualTo("COMMUNITY")
   }
 }
