@@ -26,7 +26,7 @@ class Drugs : SanSectionMapping() {
       "M", null -> null
       else -> throw UnexpectedOasysValueException("o8-8")
     }?.let {
-      aap.answers[Field.DRUGS_PRACTITIONER_ANALYSIS_MOTIVATED_TO_STOP.lower] = SingleValue(it.name)
+      aap.answers[Field.DRUGS_MOTIVATED_TO_STOP_OR_REDUCE_USE.lower] = SingleValue(it.name)
     }
   }
 }

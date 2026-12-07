@@ -10,7 +10,7 @@ class PersonalRelationshipsTest : SectionMappingTest(PersonalRelationships()) {
   @Test
   fun personalRelationshipsCommunityParentalResponsibilities() {
     test(
-      Field.PERSONAL_RELATIONSHIPS_COMMUNITY_PARENTAL_RESPONSIBILITIES,
+      Field.COMMUNITY_PERSONAL_RELATIONSHIPS_COMMUNITY_PARENTAL_RESPONSIBILITIES,
       Given().expect(null),
       Given("o6-9", "YES").expect(Value.YES),
       Given("o6-9", "NO").expect(Value.NO),
@@ -60,9 +60,9 @@ class PersonalRelationshipsTest : SectionMappingTest(PersonalRelationships()) {
     test(
       Field.PERSONAL_RELATIONSHIPS_COMMUNITY_RELATIONSHIP_STATUS,
       Given().expect(null),
-      Given("o6-8", "1").expect(Value.IN_A_RELATIONSHIP_LIVING_TOGETHER),
-      Given("o6-8", "2").expect(Value.IN_A_RELATIONSHIP_NOT_LIVING_TOGETHER),
-      Given("o6-8", "3").expect(Value.NOT_IN_A_RELATIONSHIP),
+      Given("o6-8", "1").expect(Value.IN_RELATIONSHIP_LIVING_TOGETHER),
+      Given("o6-8", "2").expect(Value.IN_RELATIONSHIP_NOT_LIVING_TOGETHER),
+      Given("o6-8", "3").expect(Value.NO_RELATIONSHIP),
       Given("o6-8", null).expect(null),
     )
   }
