@@ -46,11 +46,11 @@ dependencies {
   implementation("org.springframework.boot:spring-boot-starter-flyway")
   implementation("org.postgresql:postgresql:42.7.15")
   runtimeOnly("org.flywaydb:flyway-database-postgresql")
-  kapt("org.hibernate.orm:hibernate-jpamodelgen:7.4.17.Final")
+  kapt("org.hibernate.orm:hibernate-jpamodelgen:7.4.18.Final")
 
   testImplementation("uk.gov.justice.service.hmpps:hmpps-kotlin-spring-boot-starter-test:3.1.0")
   testImplementation("org.wiremock:wiremock-standalone:3.13.2")
-  testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.4.21")
+  testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.5.0")
   testImplementation("com.ninja-squad:springmockk:5.0.1")
 }
 
