@@ -25,9 +25,6 @@ configurations {
   testImplementation { exclude(group = "org.junit.vintage") }
 }
 
-ext["netty.version"] = "4.2.18.Final"
-ext["httpclient5.version"] = "5.6.4"
-ext["httpcore5.version"] = "5.4.3"
 ext["tomcat.version"] = "11.0.29"
 
 dependencies {
