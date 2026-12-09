@@ -44,13 +44,11 @@ class AapAssessmentApiTest : IntegrationTestBase() {
 
     assertThat(commandsResponse?.commands?.size).isOne()
     val result = commandsResponse?.commands?.first()?.result
-    assertThat(result).isInstanceOf(CreateAssessmentCommandResult::class.java)
     assertThat(result?.success).isTrue()
 
     val commandResult = result as CreateAssessmentCommandResult
     val queryResponse = QueryApiHelper.executeAssessmentQuery(webTestClient, commandResult.assessmentUuid)
     assertThat(queryResponse?.queries).size().isEqualTo(1)
-    assertThat(queryResponse?.queries[0]?.result).isInstanceOf(AssessmentVersionQueryResult::class.java)
 
     val assessmentVersion = queryResponse?.queries?.get(0)?.result as AssessmentVersionQueryResult
     assertThat(assessmentVersion.assessmentType).isEqualTo("COMMUNITY")
