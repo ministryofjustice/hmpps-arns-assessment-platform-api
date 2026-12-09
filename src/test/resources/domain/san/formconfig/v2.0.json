@@ -1492,8 +1492,8 @@
       "type": "TEXT",
       "section": "drug-use"
     },
-    "drugs_practitioner_analysis_motivated_to_stop": {
-      "code": "drugs_practitioner_analysis_motivated_to_stop",
+    "drugs_motivated_to_stop_or_reduce_use": {
+      "code": "drugs_motivated_to_stop_or_reduce_use",
       "type": "RADIO",
       "section": "drug-use",
       "options": [
