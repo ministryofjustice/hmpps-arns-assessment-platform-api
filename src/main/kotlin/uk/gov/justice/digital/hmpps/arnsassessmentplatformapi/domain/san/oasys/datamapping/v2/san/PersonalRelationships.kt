@@ -16,7 +16,7 @@ class PersonalRelationships : SanSectionMapping() {
       null -> null
       else -> throw UnexpectedOasysValueException("o6-9")
     }?.let {
-      aap.answers[Field.PERSONAL_RELATIONSHIPS_COMMUNITY_PARENTAL_RESPONSIBILITIES.lower] = SingleValue(it.name)
+      aap.answers[Field.COMMUNITY_PERSONAL_RELATIONSHIPS_COMMUNITY_PARENTAL_RESPONSIBILITIES.lower] = SingleValue(it.name)
     }
 
     when (oasys["o6-1"]) {
@@ -49,9 +49,9 @@ class PersonalRelationships : SanSectionMapping() {
     }
 
     when (oasys["o6-8"]) {
-      "1" -> Value.IN_A_RELATIONSHIP_LIVING_TOGETHER
-      "2" -> Value.IN_A_RELATIONSHIP_NOT_LIVING_TOGETHER
-      "3" -> Value.NOT_IN_A_RELATIONSHIP
+      "1" -> Value.IN_RELATIONSHIP_LIVING_TOGETHER
+      "2" -> Value.IN_RELATIONSHIP_NOT_LIVING_TOGETHER
+      "3" -> Value.NO_RELATIONSHIP
       null -> null
       else -> throw UnexpectedOasysValueException("o6-8")
     }?.let {

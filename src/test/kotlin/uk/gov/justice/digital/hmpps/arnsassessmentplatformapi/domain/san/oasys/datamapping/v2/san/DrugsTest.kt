@@ -21,7 +21,7 @@ class DrugsTest : SectionMappingTest(Drugs()) {
   @Test
   fun drugsPractitionerAnalysisMotivatedToStop() {
     test(
-      Field.DRUGS_PRACTITIONER_ANALYSIS_MOTIVATED_TO_STOP,
+      Field.DRUGS_MOTIVATED_TO_STOP_OR_REDUCE_USE,
       Given().expect(null),
       Given("o8-8", "0").expect(Value.FULL_MOTIVATION),
       Given("o8-8", "1").expect(Value.PARTIAL_MOTIVATION),
