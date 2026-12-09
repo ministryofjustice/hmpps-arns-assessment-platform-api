@@ -10,7 +10,7 @@ class AlcoholTest : SectionMappingTest(Alcohol()) {
   @Test
   fun communityAlcoholEvidenceOfExcessDrinking() {
     test(
-      Field.COMMUNITY_ALCOHOL_EVIDENCE_OF_EXCESS_DRINKING,
+      Field.ALCOHOL_EVIDENCE_OF_EXCESS_DRINKING,
       Given().expect(null),
       Given("o9-2", "0").expect(Value.NO_EVIDENCE),
       Given("o9-2", "1").expect(Value.YES_WITH_SOME_EVIDENCE),
