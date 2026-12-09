@@ -54,8 +54,8 @@ class AssessmentVersionCacheServiceTest {
   fun `writes the latest assessment to cache`() {
     service.cacheLatest(result)
 
-    verify(timeout = 1000, exactly = 1) { objectMapper.writeValueAsString(result) }
-    verify(timeout = 1000, exactly = 1) {
+    verify(exactly = 1) { objectMapper.writeValueAsString(result) }
+    verify(exactly = 1) {
       valueOperations.set(
         AssessmentVersionCacheService.cacheKey(assessmentUuid),
         "{\"cached\":true}",
@@ -76,7 +76,7 @@ class AssessmentVersionCacheServiceTest {
       .single()
       .afterCommit()
 
-    verify(timeout = 1000, exactly = 1) { redisTemplate.delete(AssessmentVersionCacheService.cacheKey(assessmentUuid)) }
+    verify(exactly = 1) { redisTemplate.delete(AssessmentVersionCacheService.cacheKey(assessmentUuid)) }
   }
 
   @Test
@@ -88,8 +88,6 @@ class AssessmentVersionCacheServiceTest {
     TransactionSynchronizationManager.getSynchronizations()
       .single()
       .afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK)
-
-    Thread.sleep(50)
 
     verify(exactly = 0) { redisTemplate.delete(any<String>()) }
   }
