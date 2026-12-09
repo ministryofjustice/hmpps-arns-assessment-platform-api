@@ -1,8 +1,9 @@
-package uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e
+package uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.v1
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.IntegrationTestBase
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.queries.QueryApiHelper.executeAssessmentQuery
 import java.util.UUID
 
