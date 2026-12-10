@@ -10,6 +10,14 @@
       "groupName": "all non-major dependencies",
       "automerge": true,
       "platformAutomerge": false
+    },
+    {
+      "description": "Group and automerge all GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "groupSlug": "github-actions",
+      "automerge": true,
+      "platformAutomerge": false
     }
   ]
 }
