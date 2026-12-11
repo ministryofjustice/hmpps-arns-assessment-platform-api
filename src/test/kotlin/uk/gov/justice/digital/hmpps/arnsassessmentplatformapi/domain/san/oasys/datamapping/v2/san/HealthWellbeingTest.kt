@@ -14,7 +14,7 @@ class HealthWellbeingTest : SectionMappingTest(HealthWellbeing()) {
       Given().expect(null),
       Given("o4-8", "0").expect(Value.NO),
       Given("o4-8", "1").expect(Value.YES_SOME_DIFFICULTIES),
-      Given("o4-8", "2").expect(Value.YES_SIGNIFICANT),
+      Given("o4-8", "2").expect(Value.YES_SIGNIFICANT_DIFFICULTIES),
       Given("o4-8", "M").expect(null),
       Given("o4-8", null).expect(null),
     )
