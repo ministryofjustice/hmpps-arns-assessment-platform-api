@@ -13,7 +13,7 @@ class HealthWellbeing : SanSectionMapping() {
     when (oasys["o4-8"]) {
       "0" -> Value.NO
       "1" -> Value.YES_SOME_DIFFICULTIES
-      "2" -> Value.YES_SIGNIFICANT
+      "2" -> Value.YES_SIGNIFICANT_DIFFICULTIES
       "M", null -> null
       else -> throw UnexpectedOasysValueException("o4-8")
     }?.let {

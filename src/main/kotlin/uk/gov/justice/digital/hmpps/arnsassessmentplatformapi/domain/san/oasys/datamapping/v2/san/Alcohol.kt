@@ -17,7 +17,7 @@ class Alcohol : SanSectionMapping() {
       "M", null -> null
       else -> throw UnexpectedOasysValueException("o9-2")
     }?.let {
-      aap.answers[Field.ALCOHOL_EVIDENCE_OF_EXCESS_DRINKING.lower] = SingleValue(it.name)
+      aap.answers[Field.COMMUNITY_ALCOHOL_EVIDENCE_OF_EXCESS_DRINKING.lower] = SingleValue(it.name)
     }
   }
 }
