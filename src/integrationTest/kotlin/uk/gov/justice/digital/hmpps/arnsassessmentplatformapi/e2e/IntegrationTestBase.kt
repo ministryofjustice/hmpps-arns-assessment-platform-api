@@ -4,11 +4,15 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.http.MediaType
+import org.springframework.http.codec.json.JacksonJsonDecoder
+import org.springframework.http.codec.json.JacksonJsonEncoder
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
 import org.springframework.web.reactive.function.BodyInserters
+import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.dto.TokenDto
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.helpers.FailedTestLogger
+import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.hook.config.HookJacksonConfiguration
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(FailedTestLogger::class)
@@ -33,9 +37,17 @@ abstract class IntegrationTestBase {
 
     val token = fetchAccessToken(clientId, clientSecret)
 
+    val mapper = JsonMapper.builder()
+      .addModule(HookJacksonConfiguration().hookSubtypeModule())
+      .build()
+
     webTestClient = WebTestClient.bindToServer()
       .baseUrl(apiBaseUrl)
       .defaultHeader("Authorization", "Bearer $token")
+      .codecs { configurer ->
+        configurer.defaultCodecs().jacksonJsonEncoder(JacksonJsonEncoder(mapper))
+        configurer.defaultCodecs().jacksonJsonDecoder(JacksonJsonDecoder(mapper))
+      }
       .entityExchangeResultConsumer { result ->
         FailedTestLogger.record(result)
       }
