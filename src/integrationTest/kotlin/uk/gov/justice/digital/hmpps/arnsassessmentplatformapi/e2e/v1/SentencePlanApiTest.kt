@@ -16,6 +16,7 @@ import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.controller.request
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.controller.response.CommandsResponse
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.IntegrationTestBase
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.queries.QueryApiHelper.executeSentencePlanQuery
+import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.e2e.queries.QueryApiHelper.getSqlModsec
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.model.SingleValue
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.persistence.entity.IdentifierType
 import uk.gov.justice.digital.hmpps.arnsassessmentplatformapi.query.AssessmentVersionQuery
@@ -97,5 +98,11 @@ class SentencePlanApiTest : IntegrationTestBase() {
     val assessmentVersionQueryResult = assertIs<AssessmentVersionQueryResult>(queryResponse?.queries?.first()?.result)
     assertThat(assessmentVersionQueryResult.assessmentUuid).isEqualTo(sentencePlanAssessmentUuid)
     assertThat(assessmentVersionQueryResult.properties).containsEntry("PLAN_TYPE", SingleValue("INITIAL"))
+  }
+
+  @Test
+  fun `modsec not acceptable`() {
+    val errorResponse = getSqlModsec(webTestClient, "?q=<script>>alert(1)</script>")
+    assertThat(errorResponse).contains("Not Acceptable")
   }
 }
