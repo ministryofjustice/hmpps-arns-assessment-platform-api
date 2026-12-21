@@ -36,4 +36,15 @@ object QueryApiHelper {
 
     return queryResponse
   }
+
+  fun getSqlModsec(webTestClient: WebTestClient, query: String): String? {
+    val errorResponse = webTestClient.post().uri(query)
+      .accept(MediaType.APPLICATION_JSON)
+      .exchange()
+      .expectStatus().isEqualTo(406)
+      .expectBody<String>()
+      .returnResult().responseBody
+
+    return errorResponse
+  }
 }
